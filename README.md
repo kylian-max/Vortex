@@ -4,7 +4,7 @@
 
 *Organise tes routines, garde le focus et planifie ton calendrier, directement depuis ton navigateur.*
 
-[Accueil du Wiki](Home) · [Routine](Routine) · [Focus et badge](Focus-et-badge) · [calendrier](calendrier) · [Assistant IA](Assistant-IA) · [Les Paramètres](Les-Paramètres)
+[Accueil du Wiki](https://github.com/Kylian-max/Vortex/wiki) · [Routine](https://github.com/Kylian-max/Vortex/wiki/Routine) · [Focus et badge](https://github.com/Kylian-max/Vortex/wiki/Focus-et-badge) · [calendrier](https://github.com/Kylian-max/Vortex/wiki/calendrier) · [Assistant IA](https://github.com/Kylian-max/Vortex/wiki/Assistant-IA) · [Les Paramètres](https://github.com/Kylian-max/Vortex/wiki/Les-Param%C3%A8tres)
 
 </div>
 
@@ -20,8 +20,8 @@
 > - **Routine** : habitudes quotidiennes, validation rapide et suivi des séries (*streaks*).
 > - **Focus et badge** : sessions de concentration, séries de focus et paliers de récompenses.
 > - **calendrier** : aperçu des échéances et repères temporels reliés à ta journée.
-> - **Assistant IA & Paramètres** : architecture prévue pour l'aide contextuelle, thèmes clair/sombre (`body.dark-mode`) et bonnes pratiques de clés d'API.
-> - **Documentation (Wiki)** : fiches détaillées et barre latérale personnalisée (`_Sidebar.md`).
+> - **Assistant IA & Paramètres** : architecture prévue pour l'aide contextuelle, thèmes clair/sombre et bonnes pratiques de clés d'API.
+> - **Documentation (Wiki)** : fiches détaillées et barre latérale personnalisée.
 
 > [!TIP]
 > **Participer & donner son avis**
@@ -35,4 +35,4 @@
 > **Télécharger Vortex.**
 >
 > Ouvre l'application directement sur ton ordinateur ou ton téléphone depuis le fichier du dépôt :
-> - [Télécharger vortex-app.html](vortex-app.html)
+> - [Télécharger vortex-app.html](https://github.com/Kylian-max/Vortex/blob/Principal-Two/vortex-app.html)
