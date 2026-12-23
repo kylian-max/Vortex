@@ -1,0 +1,2667 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Vortex. — Routines &amp; Calendrier</title>
+    <style>
+        /* =====================================================================
+           1. PALETTE PASTELLE & MODE SOMBRE DOUX (SANS FLASH NI DÉCALAGE)
+           ===================================================================== */
+        :root {
+            --vx-bg: #FDFBFF;
+            --vx-card: #FFFFFF;
+            --vx-soft: #F3EFFC;
+            --vx-cal: #FAF9FE;
+            --vx-ink: #191824;
+            --vx-muted: #5E5D73;
+
+            --vx-lav: #F1ECFE;
+            --vx-lav-btn: #EDE7FE;
+            --vx-lav-hover: #E3D9FD;
+            --vx-lav-border: #DDD2FC;
+            --vx-lav-ink: #5B38D6;
+
+            --vx-sky: #E6F3FE;
+            --vx-sky-btn: #E2F2FE;
+            --vx-sky-hover: #D4EBFD;
+            --vx-sky-border: #C9E5FC;
+            --vx-sky-ink: #1468B8;
+
+            --vx-line: #E2DAF8;
+            --vx-cal-border: #DCD4FA;
+            --vx-danger-bg: #FEECEE;
+            --vx-danger-border: #F7C8CD;
+            --vx-danger-ink: #B3261E;
+
+            --vx-shadow: 0 8px 22px rgba(25, 24, 36, 0.05);
+            --vx-backdrop: rgba(22, 24, 34, 0.52);
+        }
+
+        body.dark-mode {
+            --vx-bg: #161822;
+            --vx-card: #222638;
+            --vx-soft: #2A283D;
+            --vx-cal: #1F2233;
+            --vx-ink: #F4F2FA;
+            --vx-muted: #A9A7C0;
+
+            --vx-lav: #2A283D;
+            --vx-lav-btn: #2A283D;
+            --vx-lav-hover: #35324D;
+            --vx-lav-border: #4A446E;
+            --vx-lav-ink: #C8B8FF;
+
+            --vx-sky: #222638;
+            --vx-sky-btn: #222638;
+            --vx-sky-hover: #2C334D;
+            --vx-sky-border: #3B496B;
+            --vx-sky-ink: #89C8FF;
+
+            --vx-line: #343852;
+            --vx-cal-border: #424063;
+            --vx-danger-bg: #3A2226;
+            --vx-danger-border: #61353C;
+            --vx-danger-ink: #FFB4AB;
+
+            --vx-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+            --vx-backdrop: rgba(10, 11, 18, 0.74);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100dvh;
+            background-color: var(--vx-bg);
+            color: var(--vx-ink);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* Suppression complète du rendu gris natif des boutons et selects */
+        button, select, input, textarea {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        button {
+            appearance: none;
+            -webkit-appearance: none;
+            background: none;
+            border: none;
+            padding: 0;
+            margin: 0;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Gestion propre des vues */
+        .vx-view {
+            display: none;
+            width: 100vw;
+            height: 100dvh;
+        }
+
+        .vx-view.active {
+            display: flex;
+        }
+
+        /* =====================================================================
+           2. QUATRE ORNEMENTS D'ANGLE COMPACTS (ACCUEIL UNIQUEMENT)
+           ===================================================================== */
+        .vx-corner {
+            position: fixed;
+            width: clamp(34px, 8.5vw, 40px);
+            height: clamp(34px, 8.5vw, 40px);
+            pointer-events: none;
+            z-index: 10;
+            color: var(--vx-lav-ink);
+            opacity: 0.48;
+            display: none;
+        }
+
+        body.on-home .vx-corner {
+            display: block;
+        }
+
+        .vx-corner-tl {
+            top: calc(env(safe-area-inset-top, 0px) + 10px);
+            left: calc(env(safe-area-inset-left, 0px) + 10px);
+        }
+
+        .vx-corner-tr {
+            top: calc(env(safe-area-inset-top, 0px) + 10px);
+            right: calc(env(safe-area-inset-right, 0px) + 10px);
+            transform: scaleX(-1);
+        }
+
+        .vx-corner-bl {
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+            left: calc(env(safe-area-inset-left, 0px) + 10px);
+            transform: scaleY(-1);
+        }
+
+        .vx-corner-br {
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+            right: calc(env(safe-area-inset-right, 0px) + 10px);
+            transform: scale(-1, -1);
+        }
+
+        /* =====================================================================
+           3. ÉCRAN D'ACCUEIL BENTO PLEIN ÉCRAN (100vw x 100dvh) + ZONE SÛRE
+           ===================================================================== */
+        .vx-home {
+            position: relative;
+            flex-direction: column;
+            padding:
+                calc(env(safe-area-inset-top, 0px) + clamp(24px, 5vw, 34px))
+                calc(env(safe-area-inset-right, 0px) + clamp(22px, 5.5vw, 46px))
+                calc(env(safe-area-inset-bottom, 0px) + clamp(50px, 8vw, 64px))
+                calc(env(safe-area-inset-left, 0px) + clamp(22px, 5.5vw, 46px));
+            overflow: hidden;
+        }
+
+        /* En-tête : logo Vortex. + date et boutons Mode sombre / Paramètres à la même hauteur */
+        .vx-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 0 2px;
+            flex-shrink: 0;
+        }
+
+        .vx-brand-wrap {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-start;
+            min-width: 0;
+        }
+
+        .vx-brand-row {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 5px;
+        }
+
+        .vx-script-logo {
+            font-family: 'Brush Script MT', 'Segoe Script', 'Apple Chancery', 'Snell Roundhand', cursive;
+            font-style: italic;
+            font-weight: 600;
+            font-size: clamp(2.4rem, 10.5vw, 3rem);
+            line-height: 0.94;
+            color: var(--vx-ink);
+            letter-spacing: 0.01em;
+        }
+
+        .vx-brand-line {
+            width: 100%;
+            height: 2.5px;
+            border-radius: 999px;
+            background-color: var(--vx-ink);
+            margin-top: 5px;
+        }
+
+        .vx-today {
+            margin: 6px 0 0 0;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--vx-muted);
+            text-transform: capitalize;
+        }
+
+        .vx-top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .vx-sq-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.12s ease;
+        }
+
+        .vx-sq-btn:active {
+            transform: scale(0.95);
+        }
+
+        .vx-sq-btn svg {
+            pointer-events: none;
+        }
+
+        .vx-sq-moon {
+            background-color: var(--vx-lav-btn);
+            border: 1.5px solid var(--vx-lav-border);
+            color: var(--vx-lav-ink);
+        }
+
+        .vx-sq-moon:hover {
+            background-color: var(--vx-lav-hover);
+        }
+
+        .vx-sq-gear {
+            background-color: var(--vx-sky-btn);
+            border: 1.5px solid var(--vx-sky-border);
+            color: var(--vx-sky-ink);
+        }
+
+        .vx-sq-gear:hover {
+            background-color: var(--vx-sky-hover);
+        }
+
+        .vx-sq-key {
+            background-color: #FFFFFF;
+            border: 1.5px solid #E2E8F0;
+            color: #0F172A;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .vx-sq-key:hover {
+            background-color: #F8FAFC;
+            border-color: #CBD5E1;
+            color: #111827;
+            transform: translateY(-1px);
+            box-shadow: 0 7px 16px rgba(15, 23, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 1);
+        }
+
+        .vx-sq-key:active {
+            transform: translateY(0) scale(0.95);
+        }
+
+        .vx-sq-key.configured {
+            background-color: #FFFFFF;
+            border-color: #93C5FD;
+            color: #0F172A;
+            box-shadow: 0 4px 12px rgba(20, 104, 184, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        }
+
+        body.dark-mode .vx-sq-key {
+            background-color: rgba(42, 40, 61, 0.92);
+            border-color: rgba(138, 124, 196, 0.42);
+            color: #F4F2FA;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        body.dark-mode .vx-sq-key:hover {
+            background-color: rgba(58, 54, 84, 0.96);
+            border-color: rgba(176, 160, 240, 0.6);
+            color: #FFFFFF;
+            transform: translateY(-1px);
+        }
+
+        body.dark-mode .vx-sq-key.configured {
+            background-color: rgba(34, 42, 64, 0.94);
+            border-color: rgba(105, 164, 224, 0.5);
+            color: #FFFFFF;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        body.dark-mode .vx-sq-key:hover {
+            background-color: #343954;
+            border-color: #616996;
+            transform: translateY(-1px);
+        }
+
+        body.dark-mode .vx-sq-key.configured {
+            background-color: #243048;
+            border-color: #5C85B8;
+            color: #FFFFFF;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        /* Deux grands carrés centraux strictement symétriques */
+        .vx-center-pair {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: clamp(12px, 3vw, 20px);
+            margin-top: clamp(20px, 3.8vw, 28px);
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        .vx-big-card {
+            width: 100%;
+            min-width: 0;
+            aspect-ratio: 1 / 1;
+            max-height: clamp(180px, 38vw, 260px);
+            border-radius: 26px;
+            padding: clamp(14px, 3.2vw, 22px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: left;
+            overflow: hidden;
+            box-shadow: var(--vx-shadow);
+            color: var(--vx-ink);
+            transition: transform 0.14s ease;
+        }
+
+        .vx-big-card:active {
+            transform: scale(0.975);
+        }
+
+        /* Garantie absolue : tout clic sur un enfant touche directement le bouton parent */
+        .vx-big-card *,
+        .vx-cal-box * {
+            pointer-events: none;
+        }
+
+        .vx-card-routines {
+            background-color: var(--vx-lav);
+            border: 1.5px solid var(--vx-lav-border);
+        }
+
+        .vx-card-routines:hover {
+            background-color: var(--vx-lav-hover);
+        }
+
+        .vx-card-focus {
+            background-color: var(--vx-sky);
+            border: 1.5px solid var(--vx-sky-border);
+        }
+
+        .vx-card-focus:hover {
+            background-color: var(--vx-sky-hover);
+        }
+
+        .vx-big-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .vx-icon-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background-color: var(--vx-card);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .vx-count-pill {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background-color: var(--vx-card);
+            font-size: 11.5px;
+            font-weight: 700;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .vx-big-title {
+            margin: 0;
+            font-size: clamp(0.98rem, 3.8vw, 1.2rem);
+            font-weight: 700;
+            color: var(--vx-ink);
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .vx-big-sub {
+            margin: 4px 0 0 0;
+            font-size: 0.74rem;
+            font-weight: 500;
+            color: var(--vx-muted);
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Grand rectangle Calendrier étiré vers le bas */
+        .vx-cal-box {
+            margin-top: clamp(12px, 3vw, 20px);
+            width: 100%;
+            flex: 1;
+            min-height: 180px;
+            border-radius: 26px;
+            background-color: var(--vx-cal);
+            border: 1.5px solid var(--vx-cal-border);
+            padding: clamp(16px, 3.5vw, 24px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            text-align: left;
+            overflow: hidden;
+            box-shadow: var(--vx-shadow);
+            color: var(--vx-ink);
+            transition: transform 0.14s ease;
+        }
+
+        .vx-cal-box:hover {
+            border-color: var(--vx-lav-ink);
+        }
+
+        .vx-cal-box:active {
+            transform: scale(0.985);
+        }
+
+        .vx-cal-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .vx-cal-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background-color: var(--vx-lav);
+            color: var(--vx-lav-ink);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .vx-cal-eyebrow {
+            margin: 0;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--vx-lav-ink);
+        }
+
+        .vx-cal-heading {
+            margin: 2px 0 0 0;
+            font-size: clamp(1.1rem, 4.2vw, 1.3rem);
+            font-weight: 700;
+            color: var(--vx-ink);
+            line-height: 1.2;
+        }
+
+        .vx-cal-pill {
+            padding: 5px 11px;
+            border-radius: 999px;
+            background-color: var(--vx-sky);
+            color: var(--vx-sky-ink);
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .vx-cal-bottom {
+            width: 100%;
+            border-top: 1px solid var(--vx-line);
+            padding-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .vx-cal-none {
+            margin: 0;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--vx-muted);
+        }
+
+        .vx-cal-row {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--vx-ink);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Rectangle compact Assistant IA sous Calendrier */
+        .vx-ai-box {
+            margin-top: clamp(10px, 2.4vw, 14px);
+            width: 100%;
+            flex-shrink: 0;
+            border-radius: 22px;
+            background-color: var(--vx-lav);
+            border: 1.5px solid var(--vx-lav-border);
+            padding: clamp(12px, 2.8vw, 16px) clamp(15px, 3.2vw, 20px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            text-align: left;
+            box-shadow: var(--vx-shadow);
+            color: var(--vx-ink);
+            transition: transform 0.14s ease, background-color 0.15s ease;
+        }
+
+        .vx-ai-box:hover {
+            background-color: var(--vx-lav-hover);
+        }
+
+        .vx-ai-box:active {
+            transform: scale(0.985);
+        }
+
+        .vx-ai-box * {
+            pointer-events: none;
+        }
+
+        .vx-ai-icon-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 13px;
+            background-color: var(--vx-card);
+            color: var(--vx-lav-ink);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .vx-ai-title {
+            margin: 0;
+            font-size: clamp(0.98rem, 3.7vw, 1.12rem);
+            font-weight: 700;
+            color: var(--vx-ink);
+            line-height: 1.2;
+        }
+
+        .vx-ai-sub {
+            margin: 2px 0 0 0;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--vx-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Vue Chat IA */
+        #view-ai .vx-subpage-inner {
+            max-width: 820px;
+            height: 100%;
+            gap: 12px;
+        }
+
+        .vx-ai-title-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .vx-ai-badge {
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            background-color: var(--vx-sky);
+            border: 1.5px solid var(--vx-sky-border);
+            color: var(--vx-sky-ink);
+            white-space: nowrap;
+        }
+
+        .vx-ai-badge.is-local {
+            background-color: var(--vx-lav);
+            border-color: var(--vx-lav-border);
+            color: var(--vx-lav-ink);
+        }
+
+        .vx-ai-shell {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            border-radius: 26px;
+            background: linear-gradient(160deg, rgba(241, 236, 254, 0.72) 0%, rgba(230, 243, 254, 0.68) 55%, rgba(255, 255, 255, 0.86) 100%);
+            border: 1.5px solid var(--vx-line);
+            box-shadow: var(--vx-shadow);
+            padding: 14px;
+            gap: 12px;
+            overflow: hidden;
+        }
+
+        body.dark-mode .vx-ai-shell {
+            background: linear-gradient(160deg, rgba(42, 40, 61, 0.82) 0%, rgba(34, 38, 56, 0.86) 60%, rgba(26, 29, 44, 0.92) 100%);
+            border-color: var(--vx-line);
+        }
+
+        .vx-chat-log {
+            flex: 1;
+            min-height: 0;
+            max-height: none;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 4px 4px 8px;
+        }
+
+        .vx-ai-empty {
+            margin: auto;
+            width: 100%;
+            max-width: 540px;
+            background-color: var(--vx-card);
+            border: 1.5px solid var(--vx-line);
+            border-radius: 22px;
+            padding: 20px 18px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(25, 24, 36, 0.04);
+        }
+
+        .vx-ai-empty-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 15px;
+            background-color: var(--vx-lav);
+            border: 1.5px solid var(--vx-lav-border);
+            color: var(--vx-lav-ink);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vx-ai-empty-title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--vx-ink);
+        }
+
+        .vx-ai-empty-sub {
+            margin: 0;
+            font-size: 12.5px;
+            line-height: 1.45;
+            color: var(--vx-muted);
+        }
+
+        .vx-msg-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            max-width: 88%;
+        }
+
+        .vx-msg-row.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .vx-msg-row.assistant {
+            align-self: flex-start;
+        }
+
+        .vx-msg-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 10px;
+            background-color: var(--vx-lav);
+            border: 1.5px solid var(--vx-lav-border);
+            color: var(--vx-lav-ink);
+            font-size: 11px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .vx-msg-col {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .vx-msg {
+            max-width: 100%;
+            padding: 11px 14px;
+            border-radius: 18px;
+            font-size: 13px;
+            line-height: 1.48;
+            white-space: pre-wrap;
+            word-break: break-word;
+            user-select: text;
+        }
+
+        .vx-msg-user {
+            background-color: var(--vx-lav);
+            border: 1.5px solid var(--vx-lav-border);
+            color: var(--vx-ink);
+            border-bottom-right-radius: 6px;
+            font-weight: 500;
+        }
+
+        .vx-msg-ai {
+            background-color: var(--vx-card);
+            border: 1.5px solid var(--vx-sky-border);
+            color: var(--vx-ink);
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 4px 12px rgba(20, 104, 184, 0.05);
+        }
+
+        .vx-msg-meta {
+            font-size: 10.5px;
+            color: var(--vx-muted);
+            padding: 0 4px;
+        }
+
+        .vx-msg-row.user .vx-msg-meta {
+            text-align: right;
+        }
+
+        .vx-typing-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            height: 18px;
+        }
+
+        .vx-typing-dots span {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background-color: var(--vx-sky-ink);
+            animation: vxTypingBounce 1.1s infinite ease-in-out;
+        }
+
+        .vx-typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+        .vx-typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+
+        @keyframes vxTypingBounce {
+            0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+            40% { transform: translateY(-4px); opacity: 1; }
+        }
+
+        .vx-chat-dock {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            background-color: var(--vx-card);
+            border: 1.5px solid var(--vx-line);
+            border-radius: 20px;
+            padding: 8px 8px 8px 14px;
+            box-shadow: 0 8px 22px rgba(25, 24, 36, 0.08);
+            flex-shrink: 0;
+        }
+
+        .vx-chat-textarea {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            background: transparent;
+            color: var(--vx-ink);
+            font-size: 13px;
+            line-height: 1.45;
+            resize: none;
+            outline: none;
+            max-height: 120px;
+            min-height: 22px;
+            padding: 5px 0;
+            user-select: text;
+        }
+
+        .vx-chat-send {
+            padding: 10px 16px;
+            border-radius: 14px;
+            flex-shrink: 0;
+        }
+
+        /* =====================================================================
+           4. SOUS-PAGES (ROUTINES, FOCUS & BADGES, CALENDRIER)
+           ===================================================================== */
+        .vx-subpage {
+            flex-direction: column;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background-color: var(--vx-bg);
+            color: var(--vx-ink);
+            padding:
+                calc(env(safe-area-inset-top, 0px) + 18px)
+                calc(env(safe-area-inset-right, 0px) + clamp(16px, 4.5vw, 32px))
+                calc(env(safe-area-inset-bottom, 0px) + 28px)
+                calc(env(safe-area-inset-left, 0px) + clamp(16px, 4.5vw, 32px));
+        }
+
+        .vx-subpage-inner {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .vx-sub-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .vx-sub-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .vx-sub-title {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--vx-ink);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Boutons pilules personnalisés (ZERO style natif gris) */
+        .vx-btn {
+            appearance: none;
+            -webkit-appearance: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 13px;
+            font-size: 12.5px;
+            font-weight: 700;
+            border: 1.5px solid var(--vx-line);
+            background-color: var(--vx-card);
+            color: var(--vx-ink);
+            line-height: 1.2;
+            white-space: nowrap;
+            transition: transform 0.1s ease, background-color 0.15s ease;
+        }
+
+        .vx-btn:active {
+            transform: scale(0.96);
+        }
+
+        .vx-btn-back,
+        .vx-btn-soft {
+            background-color: var(--vx-soft);
+            border-color: var(--vx-line);
+            color: var(--vx-ink);
+        }
+
+        .vx-btn-lav {
+            background-color: var(--vx-lav);
+            border-color: var(--vx-lav-border);
+            color: var(--vx-lav-ink);
+        }
+
+        .vx-btn-lav:hover {
+            background-color: var(--vx-lav-hover);
+        }
+
+        .vx-btn-sky {
+            background-color: var(--vx-sky);
+            border-color: var(--vx-sky-border);
+            color: var(--vx-sky-ink);
+        }
+
+        .vx-btn-sky:hover {
+            background-color: var(--vx-sky-hover);
+        }
+
+        .vx-btn-danger {
+            background-color: var(--vx-danger-bg);
+            border-color: var(--vx-danger-border);
+            color: var(--vx-danger-ink);
+        }
+
+        .vx-btn-danger-solid {
+            background-color: #B3261E;
+            border-color: #B3261E;
+            color: #FFFFFF;
+        }
+
+        .vx-btn-close {
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            border-radius: 11px;
+            background-color: var(--vx-soft);
+            border: 1.5px solid var(--vx-line);
+            color: var(--vx-ink);
+            font-size: 14px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .vx-panel {
+            background-color: var(--vx-card);
+            border: 1.5px solid var(--vx-line);
+            border-radius: 22px;
+            padding: 15px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: var(--vx-shadow);
+            color: var(--vx-ink);
+        }
+
+        .vx-panel-lav {
+            background-color: var(--vx-lav);
+            border-color: var(--vx-lav-border);
+        }
+
+        .vx-panel-sky {
+            background-color: var(--vx-sky);
+            border-color: var(--vx-sky-border);
+        }
+
+        .vx-field, .vx-select, .vx-textarea {
+            width: 100%;
+            border-radius: 13px;
+            border: 1.5px solid var(--vx-line);
+            background-color: var(--vx-card);
+            color: var(--vx-ink);
+            padding: 9px 12px;
+            font-size: 13px;
+            font-weight: 500;
+            outline: none;
+        }
+
+        .vx-select {
+            appearance: none;
+            -webkit-appearance: none;
+            padding-right: 30px;
+            background-image: linear-gradient(45deg, transparent 50%, var(--vx-muted) 50%),
+                              linear-gradient(135deg, var(--vx-muted) 50%, transparent 50%);
+            background-position: calc(100% - 15px) 52%, calc(100% - 10px) 52%;
+            background-size: 5px 5px, 5px 5px;
+            background-repeat: no-repeat;
+            cursor: pointer;
+        }
+
+        .vx-field:focus, .vx-select:focus, .vx-textarea:focus {
+            border-color: var(--vx-lav-ink);
+        }
+
+        .vx-logic-box {
+            background-color: var(--vx-card);
+            border: 1.5px solid var(--vx-lav-border);
+            border-radius: 16px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .vx-logic-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .vx-logic-tag {
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            background-color: var(--vx-lav);
+            color: var(--vx-lav-ink);
+        }
+
+        .vx-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .vx-chip {
+            border-radius: 12px;
+            padding: 6px 11px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1.5px solid var(--vx-line);
+            background-color: var(--vx-card);
+            color: var(--vx-ink);
+        }
+
+        .vx-chip.active {
+            background-color: var(--vx-lav-ink);
+            border-color: var(--vx-lav-ink);
+            color: #FFFFFF;
+        }
+
+        body.dark-mode .vx-chip.active {
+            color: #161822;
+        }
+
+        .vx-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .vx-stat-box {
+            background-color: var(--vx-card);
+            border: 1.5px solid var(--vx-sky-border);
+            border-radius: 20px;
+            padding: 12px;
+        }
+
+        .vx-stat-k {
+            margin: 0;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--vx-muted);
+        }
+
+        .vx-stat-v {
+            margin: 4px 0 0 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--vx-ink);
+        }
+
+        .vx-timer-box {
+            background-color: var(--vx-card);
+            border: 1.5px solid var(--vx-sky-border);
+            border-radius: 24px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            text-align: center;
+        }
+
+        .vx-clock {
+            font-size: 46px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            color: var(--vx-ink);
+        }
+
+        .vx-progress-track {
+            width: 100%;
+            height: 7px;
+            border-radius: 999px;
+            background-color: var(--vx-soft);
+            overflow: hidden;
+        }
+
+        .vx-progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background-color: var(--vx-sky-ink);
+        }
+
+        .vx-badges-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .vx-badge-card {
+            border-radius: 20px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1.5px solid var(--vx-sky-border);
+            background-color: var(--vx-sky);
+            color: var(--vx-ink);
+        }
+
+        .vx-badge-card.locked {
+            filter: grayscale(100%);
+            opacity: 0.58;
+            background-color: #E4E5EA;
+            border-color: #CFD1DA;
+            color: #545766;
+        }
+
+        body.dark-mode .vx-badge-card.locked {
+            background-color: #22242E;
+            border-color: #343746;
+            color: #9A9EB2;
+        }
+
+        /* Calendrier mensuel */
+        .vx-cal-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .vx-cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 4px;
+            text-align: center;
+        }
+
+        .vx-cal-wd {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--vx-muted);
+            padding: 4px 0;
+        }
+
+        .vx-cal-day {
+            aspect-ratio: 1 / 1;
+            border-radius: 12px;
+            border: 1.5px solid transparent;
+            color: var(--vx-ink);
+            font-size: 12.5px;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vx-cal-day:hover {
+            background-color: var(--vx-soft);
+        }
+
+        .vx-cal-day.selected {
+            background-color: var(--vx-sky-ink);
+            color: #FFFFFF;
+        }
+
+        body.dark-mode .vx-cal-day.selected {
+            color: #161822;
+        }
+
+        .vx-cal-day.today:not(.selected) {
+            border-color: var(--vx-lav-ink);
+            color: var(--vx-lav-ink);
+        }
+
+        .vx-cal-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 999px;
+            background-color: var(--vx-lav-ink);
+            margin-top: 2px;
+        }
+
+        .vx-cal-day.selected .vx-cal-dot {
+            background-color: currentColor;
+        }
+
+        /* =====================================================================
+           5. MODALE PARAMÈTRES (z-index: 9999)
+           ===================================================================== */
+        .vx-modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background-color: var(--vx-backdrop);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+
+        .vx-modal-card {
+            width: 100%;
+            max-width: 420px;
+            max-height: 90dvh;
+            overflow-y: auto;
+            border-radius: 26px;
+            padding: 20px;
+            background-color: var(--vx-card);
+            border: 1.5px solid var(--vx-lav-border);
+            box-shadow: 0 22px 48px rgba(0, 0, 0, 0.28);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            color: var(--vx-ink);
+        }
+
+        .vx-setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .vx-status-pill {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            background-color: var(--vx-card);
+            color: var(--vx-ink);
+            border: 1.5px solid var(--vx-line);
+            white-space: nowrap;
+        }
+
+        /* =====================================================================
+           6. BANNIÈRES DE NOTIFICATION IN-APP & CONFETTIS
+           ===================================================================== */
+        .vx-toast-stack {
+            position: fixed;
+            top: calc(env(safe-area-inset-top, 0px) + 12px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100vw - 28px);
+            max-width: 480px;
+            z-index: 10010;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .vx-phone-toast {
+            pointer-events: auto;
+            background-color: var(--vx-card);
+            border: 1.5px solid var(--vx-lav-border);
+            border-radius: 18px;
+            padding: 12px 14px;
+            box-shadow: 0 14px 32px rgba(25, 24, 36, 0.18);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            color: var(--vx-ink);
+        }
+
+        .vx-confetti-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 9990;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .vx-confetti-piece {
+            position: absolute;
+            top: -12px;
+            width: 9px;
+            height: 9px;
+            border-radius: 3px;
+            animation: vxConfettiFall 1.8s ease-out forwards;
+        }
+
+        @keyframes vxConfettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100dvh) rotate(420deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="on-home">
+
+    <div id="vx-confetti" class="vx-confetti-layer hidden" aria-hidden="true"></div>
+    <div id="vx-toast-stack" class="vx-toast-stack" aria-live="polite"></div>
+
+    <!-- Quatre ornements d'angle compacts (visibles uniquement sur l'accueil) -->
+    <svg class="vx-corner vx-corner-tl" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <path d="M 86 16 L 34 16 Q 18 16 18 32 L 18 86" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+        <path d="M 76 23 L 35 23 Q 25 23 25 33 L 25 76" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+        <path d="M 26 26 Q 38 25 45 32 Q 34 34 31 45 Q 26 38 26 26 Z" fill="currentColor" opacity="0.85"/>
+    </svg>
+    <svg class="vx-corner vx-corner-tr" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <path d="M 86 16 L 34 16 Q 18 16 18 32 L 18 86" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+        <path d="M 76 23 L 35 23 Q 25 23 25 33 L 25 76" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+        <path d="M 26 26 Q 38 25 45 32 Q 34 34 31 45 Q 26 38 26 26 Z" fill="currentColor" opacity="0.85"/>
+    </svg>
+    <svg class="vx-corner vx-corner-bl" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <path d="M 86 16 L 34 16 Q 18 16 18 32 L 18 86" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+        <path d="M 76 23 L 35 23 Q 25 23 25 33 L 25 76" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+        <path d="M 26 26 Q 38 25 45 32 Q 34 34 31 45 Q 26 38 26 26 Z" fill="currentColor" opacity="0.85"/>
+    </svg>
+    <svg class="vx-corner vx-corner-br" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <path d="M 86 16 L 34 16 Q 18 16 18 32 L 18 86" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+        <path d="M 76 23 L 35 23 Q 25 23 25 33 L 25 76" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+        <path d="M 26 26 Q 38 25 45 32 Q 34 34 31 45 Q 26 38 26 26 Z" fill="currentColor" opacity="0.85"/>
+    </svg>
+
+    <!-- =====================================================================
+         ÉCRAN D'ACCUEIL ('Vortex.')
+         ===================================================================== -->
+    <main id="view-home" class="vx-view vx-home active">
+        <header class="vx-top-bar">
+            <div class="vx-brand-wrap">
+                <div class="vx-brand-row">
+                    <span class="vx-script-logo">Vortex.</span>
+                </div>
+                <div class="vx-brand-line"></div>
+                <p id="home-today-label" class="vx-today">Mercredi 23 Décembre 2026</p>
+            </div>
+
+            <div class="vx-top-actions">
+                <button id="btn-theme-toggle" type="button" aria-label="Mode clair ou sombre" class="vx-sq-btn vx-sq-moon">
+                    <svg id="icon-moon" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/>
+                    </svg>
+                    <svg id="icon-sun" class="hidden" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+                    </svg>
+                </button>
+
+                <button id="btn-api-open" type="button" aria-label="Configurer la clé API" class="vx-sq-btn vx-sq-key vx-icon-btn--key">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="8" cy="15" r="3.4"/>
+                        <path d="M10.5 12.5L18.5 4.5"/>
+                        <path d="M16.2 6.8L18.6 9.2"/>
+                        <path d="M13.8 9.2L15.8 11.2"/>
+                    </svg>
+                </button>
+
+                <button id="btn-settings-open" type="button" aria-label="Paramètres" class="vx-sq-btn vx-sq-gear">
+                    <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Deux grands carrés égaux côte à côte -->
+        <div class="vx-center-pair">
+            <button id="tile-routines" data-nav="routines" type="button" class="vx-big-card vx-card-routines">
+                <div class="vx-big-top">
+                    <span class="vx-icon-badge" style="color:var(--vx-lav-ink);">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+                        </svg>
+                    </span>
+                    <span id="home-r-pill" class="vx-count-pill" style="color:var(--vx-lav-ink);">0</span>
+                </div>
+                <div style="width:100%;min-width:0;">
+                    <h2 class="vx-big-title">Routines</h2>
+                    <p id="home-r-sub" class="vx-big-sub">Aucune routine</p>
+                </div>
+            </button>
+
+            <button id="tile-focus" data-nav="focus" type="button" class="vx-big-card vx-card-focus">
+                <div class="vx-big-top">
+                    <span class="vx-icon-badge" style="color:var(--vx-sky-ink);">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/>
+                        </svg>
+                    </span>
+                    <span id="home-s-pill" class="vx-count-pill" style="color:var(--vx-sky-ink);">0j</span>
+                </div>
+                <div style="width:100%;min-width:0;">
+                    <h2 class="vx-big-title">Focus &amp; Badges</h2>
+                    <p id="home-f-sub" class="vx-big-sub">0h 00m · 0/8 badges</p>
+                </div>
+            </button>
+        </div>
+
+        <!-- Grand rectangle Calendrier étiré vers le bas -->
+        <button id="tile-calendar" data-nav="calendar" type="button" class="vx-cal-box">
+            <div class="vx-cal-top">
+                <span class="vx-cal-icon-box">
+                    <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect x="3" y="4" width="18" height="18" rx="3"/>
+                        <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/>
+                    </svg>
+                </span>
+                <div style="flex:1;min-width:0;">
+                    <p class="vx-cal-eyebrow">Événements importants</p>
+                    <h2 class="vx-cal-heading">Calendrier</h2>
+                </div>
+                <span id="home-c-pill" class="vx-cal-pill">0</span>
+            </div>
+
+            <div id="home-c-body" class="vx-cal-bottom">
+                <p class="vx-cal-none">Aucun événement enregistré</p>
+            </div>
+        </button>
+
+        <!-- Petit rectangle compact pour parler à l'IA -->
+        <button id="tile-ai" data-nav="ai" type="button" class="vx-ai-box">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
+                <span class="vx-ai-icon-box">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/>
+                    </svg>
+                </span>
+                <div style="min-width:0;flex:1;">
+                    <h2 class="vx-ai-title">Assistant IA</h2>
+                    <p id="home-ai-sub" class="vx-ai-sub">Parler à l'IA · Clé API non configurée</p>
+                </div>
+            </div>
+            <span id="home-ai-pill" class="vx-count-pill" style="background:var(--vx-card);color:var(--vx-lav-ink);">Chat</span>
+        </button>
+    </main>
+
+    <!-- =====================================================================
+         PAGE DÉDIÉE : ROUTINES (SI / ALORS)
+         ===================================================================== -->
+    <section id="view-routines" class="vx-view vx-subpage">
+        <div class="vx-subpage-inner">
+            <div class="vx-sub-header">
+                <div class="vx-sub-left">
+                    <button type="button" data-back-home class="vx-btn vx-btn-back">← Accueil</button>
+                    <h1 class="vx-sub-title">Routines</h1>
+                </div>
+                <button id="btn-new-routine" type="button" class="vx-btn vx-btn-lav">+ Nouvelle</button>
+            </div>
+
+            <div id="routine-form-panel" class="vx-panel vx-panel-lav hidden">
+                <div class="vx-setting-row">
+                    <strong id="routine-form-heading" style="font-size:13.5px;">Nouvelle routine</strong>
+                    <button id="btn-cancel-routine-form" type="button" class="vx-btn vx-btn-soft" style="padding:5px 10px;font-size:11.5px;">Fermer</button>
+                </div>
+                <input id="input-r-name" type="text" placeholder="Nom de la routine (ex: Routine matin)" class="vx-field">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <input id="input-r-time" type="time" value="07:30" class="vx-field">
+                    <select id="input-r-minutes" class="vx-select">
+                        <option value="5">Minuteur 5 min</option>
+                        <option value="10" selected>Minuteur 10 min</option>
+                        <option value="15">Minuteur 15 min</option>
+                        <option value="25">Minuteur 25 min</option>
+                    </select>
+                </div>
+
+                <div class="vx-logic-box">
+                    <div class="vx-logic-line">
+                        <span class="vx-logic-tag">SI</span>
+                        <select id="select-r-if" class="vx-select" style="flex:1;min-width:150px;">
+                            <option value="L'heure programmée arrive">L'heure programmée arrive</option>
+                            <option value="Le jour actif commence">Le jour actif commence</option>
+                            <option value="Je démarre l'exécution">Je démarre l'exécution</option>
+                        </select>
+                    </div>
+                    <div class="vx-logic-line">
+                        <span class="vx-logic-tag" style="background:var(--vx-sky);color:var(--vx-sky-ink);">ALORS</span>
+                        <select id="select-r-then" class="vx-select" style="flex:1;min-width:150px;">
+                            <option value="Envoyer une notification et lancer les étapes">Envoyer une notification et lancer les étapes</option>
+                            <option value="Démarrer le minuteur de routine">Démarrer le minuteur de routine</option>
+                            <option value="Ouvrir un bloc Focus">Ouvrir un bloc Focus</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="routine-days-group" class="vx-chips">
+                    <button type="button" data-day="Lun" class="vx-chip active">Lun</button>
+                    <button type="button" data-day="Mar" class="vx-chip active">Mar</button>
+                    <button type="button" data-day="Mer" class="vx-chip active">Mer</button>
+                    <button type="button" data-day="Jeu" class="vx-chip active">Jeu</button>
+                    <button type="button" data-day="Ven" class="vx-chip active">Ven</button>
+                    <button type="button" data-day="Sam" class="vx-chip">Sam</button>
+                    <button type="button" data-day="Dim" class="vx-chip">Dim</button>
+                </div>
+                <textarea id="input-r-steps" rows="3" placeholder="Étapes (une étape par ligne)" class="vx-textarea"></textarea>
+                <div style="display:flex;justify-content:flex-end;">
+                    <button id="btn-save-routine" type="button" class="vx-btn vx-btn-lav">Enregistrer</button>
+                </div>
+            </div>
+
+            <div id="routines-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         PAGE DÉDIÉE : FOCUS & BADGES
+         ===================================================================== -->
+    <section id="view-focus" class="vx-view vx-subpage">
+        <div class="vx-subpage-inner">
+            <div class="vx-sub-header">
+                <div class="vx-sub-left">
+                    <button type="button" data-back-home class="vx-btn vx-btn-back">← Accueil</button>
+                    <h1 class="vx-sub-title">Focus &amp; Badges</h1>
+                </div>
+                <span id="focus-badge-counter" class="vx-count-pill" style="background:var(--vx-lav);color:var(--vx-lav-ink);">0/8 badges</span>
+            </div>
+
+            <div class="vx-stats-grid">
+                <div class="vx-stat-box">
+                    <p class="vx-stat-k">Temps focus</p>
+                    <p id="focus-total-stat" class="vx-stat-v">0h 00m</p>
+                </div>
+                <div class="vx-stat-box" style="border-color:var(--vx-lav-border);">
+                    <p class="vx-stat-k">Série</p>
+                    <p id="focus-streak-stat" class="vx-stat-v">0j</p>
+                </div>
+                <div class="vx-stat-box">
+                    <p class="vx-stat-k">Sessions</p>
+                    <p id="focus-sessions-stat" class="vx-stat-v">0</p>
+                </div>
+            </div>
+
+            <div class="vx-timer-box">
+                <div id="focus-preset-group" class="vx-chips" style="justify-content:center;">
+                    <button type="button" data-mins="15" class="vx-chip">15 min</button>
+                    <button type="button" data-mins="25" class="vx-chip active">25 min</button>
+                    <button type="button" data-mins="45" class="vx-chip">45 min</button>
+                </div>
+
+                <div id="focus-clock" class="vx-clock">25:00</div>
+
+                <div class="vx-progress-track">
+                    <div id="focus-bar" class="vx-progress-fill"></div>
+                </div>
+
+                <div class="vx-chips" style="justify-content:center;">
+                    <button id="btn-focus-toggle" type="button" class="vx-btn vx-btn-sky">Démarrer</button>
+                    <button id="btn-focus-complete" type="button" class="vx-btn vx-btn-lav">Valider session</button>
+                    <button id="btn-focus-reset" type="button" class="vx-btn vx-btn-soft">Réinitialiser</button>
+                </div>
+            </div>
+
+            <div>
+                <h2 style="margin:0 0 10px 0;font-size:14px;font-weight:700;">Badges (gris verrouillé · pastel débloqué)</h2>
+                <div id="badges-grid" class="vx-badges-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         PAGE DÉDIÉE : CALENDRIER
+         ===================================================================== -->
+    <section id="view-calendar" class="vx-view vx-subpage">
+        <div class="vx-subpage-inner">
+            <div class="vx-sub-header">
+                <div class="vx-sub-left">
+                    <button type="button" data-back-home class="vx-btn vx-btn-back">← Accueil</button>
+                    <h1 class="vx-sub-title">Calendrier</h1>
+                </div>
+                <button id="btn-toggle-event-form" type="button" class="vx-btn vx-btn-sky">+ Événement</button>
+            </div>
+
+            <div id="event-form-panel" class="vx-panel vx-panel-sky hidden">
+                <div class="vx-setting-row">
+                    <strong id="event-form-heading" style="font-size:13.5px;">Nouvel événement important</strong>
+                    <button id="btn-cancel-event-form" type="button" class="vx-btn vx-btn-soft" style="padding:5px 10px;font-size:11.5px;">Fermer</button>
+                </div>
+                <input id="input-e-title" type="text" placeholder="Titre de l'événement" class="vx-field">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <input id="input-e-date" type="date" class="vx-field">
+                    <input id="input-e-time" type="time" value="09:00" class="vx-field">
+                </div>
+                <input id="input-e-note" type="text" placeholder="Note ou lieu (optionnel)" class="vx-field">
+                <div style="display:flex;justify-content:flex-end;">
+                    <button id="btn-save-event" type="button" class="vx-btn vx-btn-sky">Ajouter</button>
+                </div>
+            </div>
+
+            <div class="vx-panel">
+                <div class="vx-cal-nav">
+                    <button id="btn-prev-month" type="button" class="vx-btn vx-btn-soft" style="padding:6px 12px;">‹</button>
+                    <strong id="cal-month-title" style="font-size:14px;text-transform:capitalize;"></strong>
+                    <button id="btn-next-month" type="button" class="vx-btn vx-btn-soft" style="padding:6px 12px;">›</button>
+                </div>
+                <div id="cal-days-grid" class="vx-cal-grid"></div>
+            </div>
+
+            <div class="vx-panel">
+                <div class="vx-setting-row">
+                    <strong id="cal-day-title" style="font-size:13.5px;"></strong>
+                    <span id="cal-day-badge" class="vx-cal-pill">0</span>
+                </div>
+                <div id="cal-day-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         PAGE DÉDIÉE : ASSISTANT IA
+         ===================================================================== -->
+    <section id="view-ai" class="vx-view vx-subpage">
+        <div class="vx-subpage-inner" style="flex:1;">
+            <div class="vx-sub-header">
+                <div class="vx-sub-left">
+                    <button type="button" data-back-home class="vx-btn vx-btn-back">← Accueil</button>
+                    <div class="vx-ai-title-group">
+                        <h1 class="vx-sub-title">Assistant IA</h1>
+                        <span id="ai-status-badge" class="vx-ai-badge is-local">Mode local</span>
+                    </div>
+                </div>
+                <div style="display:flex;gap:6px;flex-shrink:0;">
+                    <button id="btn-ai-key-shortcut" type="button" class="vx-btn vx-btn-lav" style="padding:6px 11px;font-size:11.5px;">Clé API</button>
+                    <button id="btn-ai-clear" type="button" class="vx-btn vx-btn-soft" style="padding:6px 11px;font-size:11.5px;">Effacer</button>
+                </div>
+            </div>
+
+            <div class="vx-ai-shell">
+                <div class="vx-chips">
+                    <button type="button" data-ai-prompt="Organise ma journée avec mes routines et événements actuels." class="vx-chip">Planifier ma journée</button>
+                    <button type="button" data-ai-prompt="Propose-moi une routine matinale simple en 3 étapes." class="vx-chip">Idée routine</button>
+                    <button type="button" data-ai-prompt="Donne-moi un conseil court pour rester concentré en session Focus." class="vx-chip">Conseil Focus</button>
+                    <button type="button" data-ai-prompt="Fais un résumé rapide de ma semaine : routines, focus et événements." class="vx-chip">Résumé de la semaine</button>
+                </div>
+
+                <div id="ai-chat-log" class="vx-chat-log"></div>
+
+                <div class="vx-chat-dock">
+                    <textarea id="input-ai-msg" rows="1" placeholder="Écrire un message à l’IA... (Entrée pour envoyer)" class="vx-chat-textarea"></textarea>
+                    <button id="btn-ai-send" type="button" class="vx-btn vx-btn-lav vx-chat-send">Envoyer</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         MODALE CLÉ API GEMINI
+         ===================================================================== -->
+    <div id="modal-api" class="vx-modal-overlay hidden">
+        <div class="vx-modal-card">
+            <div class="vx-setting-row">
+                <h2 style="margin:0;font-size:18px;font-weight:700;">Clé API Gemini</h2>
+                <button id="btn-close-api" type="button" class="vx-btn-close" aria-label="Fermer">✕</button>
+            </div>
+
+            <div class="vx-panel vx-panel-lav" style="gap:10px;padding:14px;box-shadow:none;">
+                <div class="vx-setting-row">
+                    <span style="font-size:12.5px;font-weight:700;">Statut</span>
+                    <span id="api-key-status" class="vx-status-pill">Non configurée</span>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                    <input id="input-gemini-key" type="password" placeholder="AIza..." autocomplete="off" class="vx-field" style="flex:1;">
+                    <button id="btn-toggle-key-vis" type="button" class="vx-btn vx-btn-soft" style="padding:9px 11px;">Afficher</button>
+                </div>
+                <div style="font-size:11px;color:var(--vx-muted);">
+                    Enregistrée silencieusement en local sur votre appareil (avec repli mémoire).
+                </div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="btn-save-api-key" type="button" class="vx-btn vx-btn-lav" style="flex:1;padding:10px;">Enregistrer</button>
+                <button id="btn-test-api-key" type="button" class="vx-btn vx-btn-sky" style="padding:10px 12px;">Tester</button>
+                <button id="btn-clear-api-key" type="button" class="vx-btn vx-btn-danger" style="padding:10px 12px;">Effacer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODALE PARAMÈTRES (100% STYLISÉE, ZERO BOUTON GRIS NATIF)
+         ===================================================================== -->
+    <div id="modal-settings" class="vx-modal-overlay hidden">
+        <div class="vx-modal-card">
+            <div class="vx-setting-row">
+                <h2 style="margin:0;font-size:18px;font-weight:700;">Paramètres</h2>
+                <button id="btn-close-settings" type="button" class="vx-btn-close" aria-label="Fermer">✕</button>
+            </div>
+
+            <!-- Bloc Notifications téléphone -->
+            <div class="vx-panel vx-panel-sky" style="gap:10px;padding:14px;box-shadow:none;">
+                <div class="vx-setting-row">
+                    <div>
+                        <div style="font-size:13px;font-weight:700;">Notifications téléphone</div>
+                        <div style="font-size:11px;color:var(--vx-muted);">Anticipation par type d'alerte</div>
+                    </div>
+                    <span id="notif-perm-status" class="vx-status-pill">Bannière intégrée</span>
+                </div>
+
+                <div class="vx-setting-row">
+                    <span style="font-size:12.5px;font-weight:600;">Activer les notifications</span>
+                    <button id="btn-pref-notif-enabled" type="button" class="vx-btn vx-btn-sky" style="padding:6px 12px;font-size:11.5px;">Activées</button>
+                </div>
+
+                <div class="vx-setting-row">
+                    <span style="font-size:12px;font-weight:600;">Routines</span>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <select id="select-lead-routines" class="vx-select" style="width:auto;min-width:108px;padding:5px 28px 5px 10px;font-size:11.5px;font-weight:600;">
+                            <option value="0">À l'heure</option>
+                            <option value="5">5 min avant</option>
+                            <option value="15">15 min avant</option>
+                        </select>
+                        <button id="btn-pref-notif-routines" type="button" class="vx-btn vx-btn-sky" style="padding:5px 10px;font-size:11.5px;">Activé</button>
+                    </div>
+                </div>
+
+                <div class="vx-setting-row">
+                    <span style="font-size:12px;font-weight:600;">Calendrier</span>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <select id="select-lead-calendar" class="vx-select" style="width:auto;min-width:108px;padding:5px 28px 5px 10px;font-size:11.5px;font-weight:600;">
+                            <option value="0">À l'heure</option>
+                            <option value="5">5 min avant</option>
+                            <option value="15">15 min avant</option>
+                        </select>
+                        <button id="btn-pref-notif-calendar" type="button" class="vx-btn vx-btn-sky" style="padding:5px 10px;font-size:11.5px;">Activé</button>
+                    </div>
+                </div>
+
+                <div class="vx-setting-row">
+                    <span style="font-size:12px;font-weight:600;">Sessions Focus</span>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <select id="select-lead-focus" class="vx-select" style="width:auto;min-width:108px;padding:5px 28px 5px 10px;font-size:11.5px;font-weight:600;">
+                            <option value="0">À l'heure</option>
+                            <option value="5">5 min avant</option>
+                            <option value="15">15 min avant</option>
+                        </select>
+                        <button id="btn-pref-notif-focus" type="button" class="vx-btn vx-btn-sky" style="padding:5px 10px;font-size:11.5px;">Activé</button>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:8px;padding-top:2px;">
+                    <button id="btn-request-notif-perm" type="button" class="vx-btn vx-btn-sky" style="flex:1;padding:8px 10px;font-size:12px;">
+                        Autoriser téléphone
+                    </button>
+                    <button id="btn-test-notif" type="button" class="vx-btn vx-btn-sky" style="padding:8px 12px;font-size:12px;">
+                        Tester alerte
+                    </button>
+                </div>
+            </div>
+
+            <div class="vx-panel vx-panel-lav" style="flex-direction:row;align-items:center;justify-content:space-between;padding:12px 14px;box-shadow:none;">
+                <div>
+                    <div style="font-size:13px;font-weight:700;">Sons doux</div>
+                    <div style="font-size:11px;color:var(--vx-muted);">Carillon Web Audio intégré</div>
+                </div>
+                <button id="btn-pref-sound" type="button" class="vx-btn vx-btn-soft">Activé</button>
+            </div>
+
+            <div class="vx-panel vx-panel-sky" style="flex-direction:row;align-items:center;justify-content:space-between;padding:12px 14px;box-shadow:none;">
+                <div>
+                    <div style="font-size:13px;font-weight:700;">Effets &amp; célébration</div>
+                    <div style="font-size:11px;color:var(--vx-muted);">Confettis pastels</div>
+                </div>
+                <button id="btn-pref-effects" type="button" class="vx-btn vx-btn-sky">Activés</button>
+            </div>
+
+            <div class="vx-panel" style="flex-direction:row;align-items:center;justify-content:space-between;padding:12px 14px;box-shadow:none;">
+                <div>
+                    <div style="font-size:13px;font-weight:700;">Durée focus défaut</div>
+                    <div style="font-size:11px;color:var(--vx-muted);">Minutes par session</div>
+                </div>
+                <select id="select-default-focus" class="vx-select" style="width:auto;min-width:96px;font-weight:600;">
+                    <option value="15">15 min</option>
+                    <option value="25" selected>25 min</option>
+                    <option value="45">45 min</option>
+                    <option value="60">60 min</option>
+                </select>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;padding-top:2px;">
+                <button id="btn-reset-step-1" type="button" class="vx-btn vx-btn-danger" style="width:100%;padding:11px;">
+                    Réinitialiser à zéro
+                </button>
+                <div id="reset-confirm-bar" class="hidden" style="display:flex;gap:8px;">
+                    <button id="btn-reset-confirm" type="button" class="vx-btn vx-btn-danger-solid" style="flex:1;padding:10px;">
+                        Confirmer remise à zéro
+                    </button>
+                    <button id="btn-reset-cancel" type="button" class="vx-btn vx-btn-soft" style="padding:10px 14px;">
+                        Annuler
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var STORAGE_KEY = 'vortex_app_state_v2';
+            var API_KEY_STORAGE = 'vortex_gemini_api_key_v1';
+            var memoryFallback = null;
+            var apiKeyFallback = '';
+
+            var BADGES = [
+                { id: 'b_s1', title: 'Premier Élan', desc: '1 session focus', icon: '⚡' },
+                { id: 'b_m30', title: '30m Focus', desc: '30 min cumulées', icon: '⏳' },
+                { id: 'b_m120', title: '2h Focus', desc: '120 min cumulées', icon: '🎯' },
+                { id: 'b_st3', title: 'Série 3j', desc: '3 jours d’affilée', icon: '🔥' },
+                { id: 'b_st7', title: 'Série 7j', desc: '7 jours d’affilée', icon: '🏅' },
+                { id: 'b_r1', title: '1ère Routine', desc: '1 routine créée', icon: '🧩' },
+                { id: 'b_r3', title: '3 Routines', desc: '3 routines créées', icon: '📌' },
+                { id: 'b_e1', title: '1er Événement', desc: '1 date ajoutée', icon: '📅' }
+            ];
+
+            function emptyState() {
+                return {
+                    theme: 'light',
+                    prefs: {
+                        sound: true,
+                        effects: true,
+                        defaultFocus: 25,
+                        notifications: {
+                            enabled: true,
+                            routines: true,
+                            calendar: true,
+                            focus: true,
+                            leadRoutines: 5,
+                            leadCalendar: 15,
+                            leadFocus: 0
+                        }
+                    },
+                    routines: [],
+                    events: [],
+                    focusMinutes: 0,
+                    focusSessions: 0,
+                    streak: 0,
+                    lastActiveDate: null,
+                    badges: [],
+                    aiMessages: []
+                };
+            }
+
+            var state = emptyState();
+            var geminiApiKey = '';
+            var aiBusy = false;
+            var focusTotalSec = 25 * 60;
+            var focusRemainSec = 25 * 60;
+            var focusTimerId = null;
+            var focusRunning = false;
+
+            var now = new Date();
+            var calYear = now.getFullYear();
+            var calMonth = now.getMonth();
+            var selectedDayIso = toIso(now);
+
+            function toIso(d) {
+                return d.getFullYear() + '-' +
+                    String(d.getMonth() + 1).padStart(2, '0') + '-' +
+                    String(d.getDate()).padStart(2, '0');
+            }
+
+            function fmtDuration(m) {
+                var t = Math.max(0, Math.floor(Number(m) || 0));
+                return Math.floor(t / 60) + 'h ' + String(t % 60).padStart(2, '0') + 'm';
+            }
+
+            function esc(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function saveSilent() {
+                try {
+                    var json = JSON.stringify(state);
+                    memoryFallback = json;
+                    if (window.localStorage) {
+                        window.localStorage.setItem(STORAGE_KEY, json);
+                    }
+                } catch (_) {}
+            }
+
+            function loadSilent() {
+                try {
+                    var raw = (window.localStorage && window.localStorage.getItem(STORAGE_KEY)) || memoryFallback;
+                    if (raw) {
+                        var parsed = JSON.parse(raw);
+                        var base = emptyState();
+                        state = Object.assign({}, base, parsed);
+                        state.prefs = Object.assign({}, base.prefs, parsed.prefs || {});
+                        state.prefs.notifications = Object.assign(
+                            {},
+                            base.prefs.notifications,
+                            (parsed.prefs && parsed.prefs.notifications) || {}
+                        );
+                        if (!Array.isArray(state.routines)) state.routines = [];
+                        if (!Array.isArray(state.events)) state.events = [];
+                        if (!Array.isArray(state.badges)) state.badges = [];
+                        if (!Array.isArray(state.aiMessages)) state.aiMessages = [];
+                    }
+                    geminiApiKey = (window.localStorage && window.localStorage.getItem(API_KEY_STORAGE)) || apiKeyFallback || '';
+                } catch (_) {
+                    state = emptyState();
+                    geminiApiKey = apiKeyFallback || '';
+                }
+                focusTotalSec = (Number(state.prefs.defaultFocus) || 25) * 60;
+                focusRemainSec = focusTotalSec;
+                applyTheme(state.theme);
+            }
+
+            function saveApiKeySilent(key) {
+                geminiApiKey = String(key || '').trim();
+                apiKeyFallback = geminiApiKey;
+                try {
+                    if (window.localStorage) {
+                        if (geminiApiKey) {
+                            window.localStorage.setItem(API_KEY_STORAGE, geminiApiKey);
+                        } else {
+                            window.localStorage.removeItem(API_KEY_STORAGE);
+                        }
+                    }
+                } catch (_) {}
+            }
+
+            function syncApiKeyUI() {
+                var hasKey = Boolean(geminiApiKey);
+                var keyBtn = document.getElementById('btn-api-open');
+                if (keyBtn) keyBtn.classList.toggle('configured', hasKey);
+                var status = document.getElementById('api-key-status');
+                if (status) status.textContent = hasKey ? 'Configurée' : 'Non configurée';
+                var aiBadge = document.getElementById('ai-status-badge');
+                if (aiBadge) {
+                    aiBadge.textContent = hasKey ? 'Connecté' : 'Mode local';
+                    aiBadge.classList.toggle('is-local', !hasKey);
+                }
+                var homeSub = document.getElementById('home-ai-sub');
+                if (homeSub) {
+                    homeSub.textContent = hasKey
+                        ? 'Parler à l’IA · Clé API prête'
+                        : 'Parler à l’IA · Clé API non configurée';
+                }
+            }
+
+            function applyTheme(mode) {
+                state.theme = mode === 'dark' ? 'dark' : 'light';
+                var isDark = state.theme === 'dark';
+                document.body.classList.toggle('dark-mode', isDark);
+                var moon = document.getElementById('icon-moon');
+                var sun = document.getElementById('icon-sun');
+                if (moon) moon.classList.toggle('hidden', isDark);
+                if (sun) sun.classList.toggle('hidden', !isDark);
+                saveSilent();
+            }
+
+            function navigateTo(view) {
+                var views = ['home', 'routines', 'focus', 'calendar', 'ai'];
+                views.forEach(function (v) {
+                    var el = document.getElementById('view-' + v);
+                    if (el) {
+                        el.classList.toggle('active', v === view);
+                        if (v === view) el.scrollTop = 0;
+                    }
+                });
+                document.body.classList.toggle('on-home', view === 'home');
+                renderAll();
+            }
+
+            function showToast(title, body) {
+                var stack = document.getElementById('vx-toast-stack');
+                if (!stack) return;
+                var toast = document.createElement('div');
+                toast.className = 'vx-phone-toast';
+                toast.innerHTML =
+                    '<div style="min-width:0;flex:1;">' +
+                        '<div style="font-size:12.5px;font-weight:700;">' + esc(title) + '</div>' +
+                        (body ? '<div style="font-size:11.5px;color:var(--vx-muted);margin-top:2px;">' + esc(body) + '</div>' : '') +
+                    '</div>' +
+                    '<button type="button" class="vx-btn-close" style="width:26px;height:26px;font-size:12px;">✕</button>';
+                var closeBtn = toast.querySelector('button');
+                var kill = function () {
+                    if (toast.parentNode) toast.parentNode.removeChild(toast);
+                };
+                if (closeBtn) closeBtn.addEventListener('click', kill);
+                stack.appendChild(toast);
+                setTimeout(kill, 4500);
+            }
+
+            function chime() {
+                if (!state.prefs.sound) return;
+                try {
+                    var Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    var ctx = new Ctx();
+                    var osc = ctx.createOscillator();
+                    var g = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.25);
+                    g.gain.setValueAtTime(0.06, ctx.currentTime);
+                    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.45);
+                    osc.connect(g);
+                    g.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.46);
+                } catch (_) {}
+            }
+
+            function confetti() {
+                if (!state.prefs.effects) return;
+                var layer = document.getElementById('vx-confetti');
+                if (!layer) return;
+                var cols = ['#D2C2FA', '#BCE0FA', '#B8F2E6', '#FAD2E1', '#FFF1B8'];
+                layer.innerHTML = '';
+                for (var i = 0; i < 24; i++) {
+                    var p = document.createElement('span');
+                    p.className = 'vx-confetti-piece';
+                    p.style.left = (Math.random() * 96) + '%';
+                    p.style.backgroundColor = cols[i % cols.length];
+                    p.style.animationDelay = (Math.random() * 0.3) + 's';
+                    layer.appendChild(p);
+                }
+                layer.classList.remove('hidden');
+                setTimeout(function () {
+                    layer.classList.add('hidden');
+                    layer.innerHTML = '';
+                }, 2100);
+            }
+
+            function updateStreak() {
+                var today = toIso(new Date());
+                if (state.lastActiveDate !== today) {
+                    if (state.lastActiveDate) {
+                        var diff = Math.round((new Date(today) - new Date(state.lastActiveDate)) / 86400000);
+                        state.streak = diff === 1 ? state.streak + 1 : 1;
+                    } else {
+                        state.streak = 1;
+                    }
+                    state.lastActiveDate = today;
+                }
+            }
+
+            function checkBadges() {
+                var rules = [
+                    ['b_s1', state.focusSessions >= 1],
+                    ['b_m30', state.focusMinutes >= 30],
+                    ['b_m120', state.focusMinutes >= 120],
+                    ['b_st3', state.streak >= 3],
+                    ['b_st7', state.streak >= 7],
+                    ['b_r1', state.routines.length >= 1],
+                    ['b_r3', state.routines.length >= 3],
+                    ['b_e1', state.events.length >= 1]
+                ];
+                rules.forEach(function (r) {
+                    if (r[1] && state.badges.indexOf(r[0]) === -1) state.badges.push(r[0]);
+                });
+            }
+
+            function syncSettingsUI() {
+                var np = state.prefs.notifications;
+                document.getElementById('btn-pref-notif-enabled').textContent = np.enabled ? 'Activées' : 'Désactivées';
+                document.getElementById('btn-pref-notif-routines').textContent = np.routines ? 'Activé' : 'Désactivé';
+                document.getElementById('btn-pref-notif-calendar').textContent = np.calendar ? 'Activé' : 'Désactivé';
+                document.getElementById('btn-pref-notif-focus').textContent = np.focus ? 'Activé' : 'Désactivé';
+                document.getElementById('select-lead-routines').value = String(np.leadRoutines);
+                document.getElementById('select-lead-calendar').value = String(np.leadCalendar);
+                document.getElementById('select-lead-focus').value = String(np.leadFocus);
+                document.getElementById('btn-pref-sound').textContent = state.prefs.sound ? 'Activé' : 'Désactivé';
+                document.getElementById('btn-pref-effects').textContent = state.prefs.effects ? 'Activés' : 'Désactivés';
+                document.getElementById('select-default-focus').value = String(state.prefs.defaultFocus || 25);
+
+                var status = document.getElementById('notif-perm-status');
+                try {
+                    if ('Notification' in window && window.Notification.permission === 'granted') {
+                        status.textContent = 'Téléphone actif';
+                    } else {
+                        status.textContent = 'Bannière intégrée';
+                    }
+                } catch (_) {
+                    status.textContent = 'Bannière intégrée';
+                }
+            }
+
+            function renderFocusClock() {
+                var m = String(Math.floor(focusRemainSec / 60)).padStart(2, '0');
+                var s = String(focusRemainSec % 60).padStart(2, '0');
+                document.getElementById('focus-clock').textContent = m + ':' + s;
+                var pct = focusTotalSec > 0 ? Math.round(((focusTotalSec - focusRemainSec) / focusTotalSec) * 100) : 0;
+                document.getElementById('focus-bar').style.width = Math.max(0, Math.min(100, pct)) + '%';
+            }
+
+            function renderAll() {
+                var todayLabel = document.getElementById('home-today-label');
+                if (todayLabel) {
+                    todayLabel.textContent = new Date().toLocaleDateString('fr-FR', {
+                        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+                    });
+                }
+
+                // Accueil
+                var activeR = state.routines.filter(function (r) { return r.active; }).length;
+                document.getElementById('home-r-pill').textContent = String(activeR);
+                document.getElementById('home-r-sub').textContent = state.routines.length === 0
+                    ? 'Aucune routine'
+                    : state.routines.length + (state.routines.length > 1 ? ' routines' : ' routine');
+                document.getElementById('home-s-pill').textContent = state.streak + 'j';
+                document.getElementById('home-f-sub').textContent = fmtDuration(state.focusMinutes) + ' · ' + state.badges.length + '/' + BADGES.length + ' badges';
+                document.getElementById('home-c-pill').textContent = String(state.events.length);
+
+                var hcBody = document.getElementById('home-c-body');
+                if (state.events.length === 0) {
+                    hcBody.innerHTML = '<p class="vx-cal-none">Aucun événement enregistré</p>';
+                } else {
+                    hcBody.innerHTML = state.events.slice(0, 2).map(function (ev) {
+                        return '<div class="vx-cal-row">' + esc(ev.date + ' · ' + ev.time + ' — ' + ev.title) + '</div>';
+                    }).join('');
+                }
+
+                // Liste Routines
+                var rList = document.getElementById('routines-list');
+                if (state.routines.length === 0) {
+                    rList.innerHTML = '<div class="vx-panel vx-panel-lav" style="text-align:center;"><strong style="font-size:13.5px;">Aucune routine</strong><span style="font-size:12px;color:var(--vx-muted);">Appuyez sur "+ Nouvelle" pour créer une routine.</span></div>';
+                } else {
+                    rList.innerHTML = state.routines.map(function (r) {
+                        return '<div class="vx-panel">' +
+                            '<div class="vx-setting-row">' +
+                                '<strong>' + esc(r.name) + '</strong>' +
+                                '<button type="button" data-del-routine="' + r.id + '" class="vx-btn vx-btn-danger" style="padding:5px 10px;font-size:11.5px;">Supprimer</button>' +
+                            '</div>' +
+                            '<div style="font-size:12px;color:var(--vx-muted);">' + esc(r.time + ' · ' + r.durationMin + ' min · ' + r.days.join(', ')) + '</div>' +
+                            '<div style="font-size:11.5px;color:var(--vx-lav-ink);font-weight:600;">SI ' + esc(r.ifCond) + ' → ALORS ' + esc(r.thenAct) + '</div>' +
+                        '</div>';
+                    }).join('');
+                }
+
+                // Focus & Badges
+                document.getElementById('focus-total-stat').textContent = fmtDuration(state.focusMinutes);
+                document.getElementById('focus-streak-stat').textContent = state.streak + 'j';
+                document.getElementById('focus-sessions-stat').textContent = String(state.focusSessions);
+                document.getElementById('focus-badge-counter').textContent = state.badges.length + '/' + BADGES.length + ' badges';
+                renderFocusClock();
+
+                document.getElementById('badges-grid').innerHTML = BADGES.map(function (b) {
+                    var ok = state.badges.indexOf(b.id) !== -1;
+                    return '<div class="vx-badge-card ' + (ok ? '' : 'locked') + '">' +
+                        '<span style="font-size:20px;">' + b.icon + '</span>' +
+                        '<div style="min-width:0;">' +
+                            '<div style="font-size:12.5px;font-weight:700;">' + esc(b.title) + '</div>' +
+                            '<div style="font-size:11px;opacity:0.85;">' + esc(b.desc) + '</div>' +
+                        '</div>' +
+                    '</div>';
+                }).join('');
+
+                // Calendrier
+                var first = new Date(calYear, calMonth, 1);
+                document.getElementById('cal-month-title').textContent = first.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+                var gridHtml = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map(function (d) {
+                    return '<div class="vx-cal-wd">' + d + '</div>';
+                }).join('');
+                var pad = (first.getDay() + 6) % 7;
+                var total = new Date(calYear, calMonth + 1, 0).getDate();
+                var todayIso = toIso(new Date());
+
+                for (var i = 0; i < pad; i++) gridHtml += '<div></div>';
+                for (var day = 1; day <= total; day++) {
+                    var iso = calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+                    var hasEv = state.events.some(function (ev) { return ev.date === iso; });
+                    var cls = 'vx-cal-day' + (iso === selectedDayIso ? ' selected' : '') + (iso === todayIso ? ' today' : '');
+                    gridHtml += '<button type="button" data-pick-date="' + iso + '" class="' + cls + '">' +
+                        '<span>' + day + '</span>' + (hasEv ? '<span class="vx-cal-dot"></span>' : '') +
+                    '</button>';
+                }
+                document.getElementById('cal-days-grid').innerHTML = gridHtml;
+
+                var dayEvents = state.events.filter(function (ev) { return ev.date === selectedDayIso; });
+                document.getElementById('cal-day-title').textContent = 'Événements du ' + selectedDayIso;
+                document.getElementById('cal-day-badge').textContent = String(dayEvents.length);
+                document.getElementById('cal-day-list').innerHTML = dayEvents.length === 0
+                    ? '<div style="font-size:12px;color:var(--vx-muted);">Aucun événement pour ce jour.</div>'
+                    : dayEvents.map(function (ev) {
+                        return '<div class="vx-setting-row" style="padding:9px 11px;border-radius:13px;background:var(--vx-cal);border:1.5px solid var(--vx-line);">' +
+                            '<div style="font-size:12.5px;font-weight:700;">' + esc(ev.time + ' · ' + ev.title) + '</div>' +
+                            '<button type="button" data-del-event="' + ev.id + '" class="vx-btn vx-btn-danger" style="padding:4px 9px;font-size:11px;">Supprimer</button>' +
+                        '</div>';
+                    }).join('');
+
+                // Chat IA
+                var chatLog = document.getElementById('ai-chat-log');
+                if (chatLog) {
+                    var html = '';
+                    if (state.aiMessages.length === 0) {
+                        html += '<div class="vx-ai-empty">' +
+                            '<div class="vx-ai-empty-icon">' +
+                                '<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">' +
+                                    '<path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/>' +
+                                    '<path stroke-linecap="round" stroke-linejoin="round" d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/>' +
+                                '</svg>' +
+                            '</div>' +
+                            '<h2 class="vx-ai-empty-title">Bonjour, je suis votre assistant Vortex.</h2>' +
+                            '<p class="vx-ai-empty-sub">Demandez-moi de structurer vos routines, préparer un bloc Focus ou résumer vos événements. Choisissez une suggestion ci-dessus ou écrivez ci-dessous.</p>' +
+                        '</div>';
+                    } else {
+                        html += state.aiMessages.map(function (m) {
+                            var isUser = m.role === 'user';
+                            var timeStr = m.time || '';
+                            return '<div class="vx-msg-row ' + (isUser ? 'user' : 'assistant') + '">' +
+                                (!isUser ? '<span class="vx-msg-avatar">IA</span>' : '') +
+                                '<div class="vx-msg-col">' +
+                                    '<div class="vx-msg ' + (isUser ? 'vx-msg-user' : 'vx-msg-ai') + '">' + esc(m.text) + '</div>' +
+                                    (timeStr ? '<div class="vx-msg-meta">' + esc(timeStr) + '</div>' : '') +
+                                '</div>' +
+                            '</div>';
+                        }).join('');
+                    }
+
+                    if (aiBusy) {
+                        html += '<div class="vx-msg-row assistant">' +
+                            '<span class="vx-msg-avatar">IA</span>' +
+                            '<div class="vx-msg-col">' +
+                                '<div class="vx-msg vx-msg-ai"><div class="vx-typing-dots"><span></span><span></span><span></span></div></div>' +
+                                '<div class="vx-msg-meta">Réflexion...</div>' +
+                            '</div>' +
+                        '</div>';
+                    }
+
+                    chatLog.innerHTML = html;
+                    chatLog.scrollTop = chatLog.scrollHeight;
+                }
+
+                syncApiKeyUI();
+            }
+
+            function formatMsgTime() {
+                return new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            function buildLocalAiFallback(prompt) {
+                var rCount = state.routines.length;
+                var eCount = state.events.length;
+                return 'Aperçu local (sans appel distant) : vous avez ' + rCount +
+                    ' routine(s), ' + eCount + ' événement(s) et ' + fmtDuration(state.focusMinutes) +
+                    ' de Focus. Ajoutez une clé API Gemini via le bouton clé en haut pour des réponses complètes à propos de : "' +
+                    prompt + '".';
+            }
+
+            function askGemini(prompt) {
+                if (aiBusy) return;
+                state.aiMessages.push({ role: 'user', text: prompt, time: formatMsgTime() });
+                saveSilent();
+                renderAll();
+
+                if (!geminiApiKey) {
+                    state.aiMessages.push({
+                        role: 'assistant',
+                        text: 'Aucune clé API Gemini n’est configurée. Ouvrez le bouton clé en haut à droite pour en ajouter une.\n\n' + buildLocalAiFallback(prompt),
+                        time: formatMsgTime()
+                    });
+                    saveSilent();
+                    renderAll();
+                    return;
+                }
+
+                aiBusy = true;
+                renderAll();
+
+                var contextText = 'Tu es l’assistant de Vortex. Routines: ' + state.routines.length +
+                    ', Événements: ' + state.events.length + ', Focus: ' + state.focusMinutes + ' min. Réponds en français de façon concise.';
+
+                var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' +
+                    encodeURIComponent(geminiApiKey);
+
+                fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{
+                            role: 'user',
+                            parts: [{ text: contextText + '\n\nQuestion: ' + prompt }]
+                        }]
+                    })
+                })
+                    .then(function (res) {
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        return res.json();
+                    })
+                    .then(function (data) {
+                        var reply = '';
+                        try {
+                            reply = data.candidates[0].content.parts[0].text;
+                        } catch (_) {}
+                        if (!reply) reply = buildLocalAiFallback(prompt);
+                        state.aiMessages.push({ role: 'assistant', text: reply, time: formatMsgTime() });
+                        saveSilent();
+                    })
+                    .catch(function (err) {
+                        state.aiMessages.push({
+                            role: 'assistant',
+                            text: 'Erreur API (' + err.message + ').\n\n' + buildLocalAiFallback(prompt),
+                            time: formatMsgTime()
+                        });
+                        saveSilent();
+                    })
+                    .finally(function () {
+                        aiBusy = false;
+                        renderAll();
+                    });
+            }
+
+            function bindAll() {
+                // Navigation directe sur les cartes de l'accueil
+                document.getElementById('tile-routines').addEventListener('click', function () { navigateTo('routines'); });
+                document.getElementById('tile-focus').addEventListener('click', function () { navigateTo('focus'); });
+                document.getElementById('tile-calendar').addEventListener('click', function () { navigateTo('calendar'); });
+                document.getElementById('tile-ai').addEventListener('click', function () { navigateTo('ai'); });
+
+                // Boutons retour accueil
+                document.querySelectorAll('[data-back-home]').forEach(function (btn) {
+                    btn.addEventListener('click', function () { navigateTo('home'); });
+                });
+
+                // Mode sombre / clair
+                document.getElementById('btn-theme-toggle').addEventListener('click', function () {
+                    applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+                });
+
+                // Modale Clé API
+                var apiModal = document.getElementById('modal-api');
+                var keyInput = document.getElementById('input-gemini-key');
+                var openApiModal = function () {
+                    keyInput.value = geminiApiKey;
+                    keyInput.type = 'password';
+                    document.getElementById('btn-toggle-key-vis').textContent = 'Afficher';
+                    syncApiKeyUI();
+                    apiModal.classList.remove('hidden');
+                };
+                document.getElementById('btn-api-open').addEventListener('click', openApiModal);
+                document.getElementById('btn-ai-key-shortcut').addEventListener('click', openApiModal);
+                document.getElementById('btn-close-api').addEventListener('click', function () { apiModal.classList.add('hidden'); });
+                apiModal.addEventListener('click', function (e) { if (e.target === apiModal) apiModal.classList.add('hidden'); });
+
+                document.getElementById('btn-toggle-key-vis').addEventListener('click', function () {
+                    var isPw = keyInput.type === 'password';
+                    keyInput.type = isPw ? 'text' : 'password';
+                    this.textContent = isPw ? 'Masquer' : 'Afficher';
+                });
+                document.getElementById('btn-save-api-key').addEventListener('click', function () {
+                    saveApiKeySilent(keyInput.value);
+                    syncApiKeyUI();
+                    apiModal.classList.add('hidden');
+                    showToast('Clé API', geminiApiKey ? 'Clé enregistrée localement.' : 'Clé effacée.');
+                });
+                document.getElementById('btn-clear-api-key').addEventListener('click', function () {
+                    keyInput.value = '';
+                    saveApiKeySilent('');
+                    syncApiKeyUI();
+                    showToast('Clé API', 'Clé supprimée.');
+                });
+                document.getElementById('btn-test-api-key').addEventListener('click', function () {
+                    var candidate = (keyInput.value || '').trim();
+                    if (!candidate) {
+                        showToast('Clé API', 'Entrez une clé Gemini avant de tester.');
+                        return;
+                    }
+                    showToast('Clé API', 'Test en cours...');
+                    fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(candidate), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: 'OK' }] }] })
+                    })
+                        .then(function (r) {
+                            if (!r.ok) throw new Error('HTTP ' + r.status);
+                            showToast('Clé API', 'Connexion Gemini réussie.');
+                        })
+                        .catch(function (err) {
+                            showToast('Clé API', 'Échec du test : ' + err.message);
+                        });
+                });
+
+                // Chat IA
+                var aiInput = document.getElementById('input-ai-msg');
+                var resizeAiInput = function () {
+                    aiInput.style.height = 'auto';
+                    aiInput.style.height = Math.min(aiInput.scrollHeight, 120) + 'px';
+                };
+                var sendAi = function () {
+                    var text = (aiInput.value || '').trim();
+                    if (!text || aiBusy) return;
+                    aiInput.value = '';
+                    resizeAiInput();
+                    askGemini(text);
+                };
+                document.getElementById('btn-ai-send').addEventListener('click', sendAi);
+                aiInput.addEventListener('input', resizeAiInput);
+                aiInput.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        sendAi();
+                    }
+                });
+                document.getElementById('btn-ai-clear').addEventListener('click', function () {
+                    state.aiMessages = [];
+                    saveSilent();
+                    renderAll();
+                });
+                document.querySelectorAll('[data-ai-prompt]').forEach(function (chip) {
+                    chip.addEventListener('click', function () {
+                        askGemini(chip.getAttribute('data-ai-prompt'));
+                    });
+                });
+
+                // Paramètres
+                var modal = document.getElementById('modal-settings');
+                document.getElementById('btn-settings-open').addEventListener('click', function () {
+                    syncSettingsUI();
+                    document.getElementById('btn-reset-step-1').classList.remove('hidden');
+                    document.getElementById('reset-confirm-bar').classList.add('hidden');
+                    modal.classList.remove('hidden');
+                });
+                document.getElementById('btn-close-settings').addEventListener('click', function () {
+                    modal.classList.add('hidden');
+                });
+                modal.addEventListener('click', function (e) {
+                    if (e.target === modal) modal.classList.add('hidden');
+                });
+
+                // Toggles Paramètres
+                document.getElementById('btn-pref-notif-enabled').addEventListener('click', function () {
+                    state.prefs.notifications.enabled = !state.prefs.notifications.enabled;
+                    saveSilent(); syncSettingsUI();
+                });
+                document.getElementById('btn-pref-notif-routines').addEventListener('click', function () {
+                    state.prefs.notifications.routines = !state.prefs.notifications.routines;
+                    saveSilent(); syncSettingsUI();
+                });
+                document.getElementById('btn-pref-notif-calendar').addEventListener('click', function () {
+                    state.prefs.notifications.calendar = !state.prefs.notifications.calendar;
+                    saveSilent(); syncSettingsUI();
+                });
+                document.getElementById('btn-pref-notif-focus').addEventListener('click', function () {
+                    state.prefs.notifications.focus = !state.prefs.notifications.focus;
+                    saveSilent(); syncSettingsUI();
+                });
+                document.getElementById('select-lead-routines').addEventListener('change', function (e) {
+                    state.prefs.notifications.leadRoutines = Number(e.target.value) || 0; saveSilent();
+                });
+                document.getElementById('select-lead-calendar').addEventListener('change', function (e) {
+                    state.prefs.notifications.leadCalendar = Number(e.target.value) || 0; saveSilent();
+                });
+                document.getElementById('select-lead-focus').addEventListener('change', function (e) {
+                    state.prefs.notifications.leadFocus = Number(e.target.value) || 0; saveSilent();
+                });
+                document.getElementById('btn-request-notif-perm').addEventListener('click', function () {
+                    try {
+                        if ('Notification' in window && window.Notification.requestPermission) {
+                            window.Notification.requestPermission().then(function () {
+                                syncSettingsUI();
+                                showToast('Notifications', 'Préférences téléphone mises à jour.');
+                            });
+                            return;
+                        }
+                    } catch (_) {}
+                    showToast('Notifications', 'Bannière intégrée active dans Vortex.');
+                });
+                document.getElementById('btn-test-notif').addEventListener('click', function () {
+                    chime();
+                    showToast('Vortex · Test', 'Les alertes téléphone et bannières fonctionnent.');
+                });
+                document.getElementById('btn-pref-sound').addEventListener('click', function () {
+                    state.prefs.sound = !state.prefs.sound; saveSilent(); syncSettingsUI(); if (state.prefs.sound) chime();
+                });
+                document.getElementById('btn-pref-effects').addEventListener('click', function () {
+                    state.prefs.effects = !state.prefs.effects; saveSilent(); syncSettingsUI();
+                });
+                document.getElementById('select-default-focus').addEventListener('change', function (e) {
+                    var mins = Number(e.target.value) || 25;
+                    state.prefs.defaultFocus = mins;
+                    if (!focusRunning) {
+                        focusTotalSec = mins * 60;
+                        focusRemainSec = focusTotalSec;
+                        renderFocusClock();
+                    }
+                    saveSilent();
+                });
+
+                // Réinitialisation en deux étapes
+                var rStep1 = document.getElementById('btn-reset-step-1');
+                var rBar = document.getElementById('reset-confirm-bar');
+                rStep1.addEventListener('click', function () {
+                    rStep1.classList.add('hidden');
+                    rBar.classList.remove('hidden');
+                });
+                document.getElementById('btn-reset-cancel').addEventListener('click', function () {
+                    rStep1.classList.remove('hidden');
+                    rBar.classList.add('hidden');
+                });
+                document.getElementById('btn-reset-confirm').addEventListener('click', function () {
+                    var t = state.theme;
+                    state = emptyState();
+                    state.theme = t;
+                    focusTotalSec = 25 * 60;
+                    focusRemainSec = 25 * 60;
+                    saveSilent();
+                    syncSettingsUI();
+                    modal.classList.add('hidden');
+                    renderAll();
+                    showToast('Vortex.', 'Données remises à zéro.');
+                });
+
+                // Routines
+                document.getElementById('btn-new-routine').addEventListener('click', function () {
+                    document.getElementById('routine-form-panel').classList.remove('hidden');
+                });
+                document.getElementById('btn-cancel-routine-form').addEventListener('click', function () {
+                    document.getElementById('routine-form-panel').classList.add('hidden');
+                });
+                document.getElementById('btn-save-routine').addEventListener('click', function () {
+                    var name = (document.getElementById('input-r-name').value || '').trim();
+                    if (!name) return;
+                    var days = Array.from(document.querySelectorAll('#routine-days-group .vx-chip.active')).map(function (c) { return c.dataset.day; });
+                    state.routines.push({
+                        id: 'rt_' + Date.now(),
+                        name: name,
+                        time: document.getElementById('input-r-time').value || '07:30',
+                        durationMin: Number(document.getElementById('input-r-minutes').value) || 10,
+                        ifCond: document.getElementById('select-r-if').value,
+                        thenAct: document.getElementById('select-r-then').value,
+                        days: days.length ? days : ['Lun'],
+                        active: true
+                    });
+                    document.getElementById('input-r-name').value = '';
+                    document.getElementById('routine-form-panel').classList.add('hidden');
+                    checkBadges(); saveSilent(); renderAll();
+                });
+
+                // Focus
+                document.querySelectorAll('#focus-preset-group .vx-chip').forEach(function (chip) {
+                    chip.addEventListener('click', function () {
+                        if (focusRunning) return;
+                        document.querySelectorAll('#focus-preset-group .vx-chip').forEach(function (c) { c.classList.remove('active'); });
+                        chip.classList.add('active');
+                        focusTotalSec = (Number(chip.dataset.mins) || 25) * 60;
+                        focusRemainSec = focusTotalSec;
+                        renderFocusClock();
+                    });
+                });
+                document.getElementById('btn-focus-toggle').addEventListener('click', function () {
+                    var btn = document.getElementById('btn-focus-toggle');
+                    if (focusRunning) {
+                        clearInterval(focusTimerId);
+                        focusRunning = false;
+                        btn.textContent = 'Reprendre';
+                    } else {
+                        focusRunning = true;
+                        btn.textContent = 'Pause';
+                        focusTimerId = setInterval(function () {
+                            if (focusRemainSec > 0) {
+                                focusRemainSec -= 1;
+                                renderFocusClock();
+                            } else {
+                                clearInterval(focusTimerId);
+                                focusRunning = false;
+                                btn.textContent = 'Démarrer';
+                                state.focusMinutes += Math.round(focusTotalSec / 60);
+                                state.focusSessions += 1;
+                                updateStreak(); checkBadges(); saveSilent(); chime(); confetti();
+                                focusRemainSec = focusTotalSec;
+                                renderAll();
+                            }
+                        }, 1000);
+                    }
+                });
+                document.getElementById('btn-focus-complete').addEventListener('click', function () {
+                    if (focusTimerId) clearInterval(focusTimerId);
+                    focusRunning = false;
+                    document.getElementById('btn-focus-toggle').textContent = 'Démarrer';
+                    state.focusMinutes += Math.max(1, Math.round((focusTotalSec - focusRemainSec) / 60));
+                    state.focusSessions += 1;
+                    updateStreak(); checkBadges(); saveSilent(); chime(); confetti();
+                    focusRemainSec = focusTotalSec;
+                    renderAll();
+                });
+                document.getElementById('btn-focus-reset').addEventListener('click', function () {
+                    if (focusTimerId) clearInterval(focusTimerId);
+                    focusRunning = false;
+                    document.getElementById('btn-focus-toggle').textContent = 'Démarrer';
+                    focusRemainSec = focusTotalSec;
+                    renderFocusClock();
+                });
+
+                // Calendrier
+                document.getElementById('btn-toggle-event-form').addEventListener('click', function () {
+                    document.getElementById('input-e-date').value = selectedDayIso;
+                    document.getElementById('event-form-panel').classList.toggle('hidden');
+                });
+                document.getElementById('btn-cancel-event-form').addEventListener('click', function () {
+                    document.getElementById('event-form-panel').classList.add('hidden');
+                });
+                document.getElementById('btn-save-event').addEventListener('click', function () {
+                    var title = (document.getElementById('input-e-title').value || '').trim();
+                    if (!title) return;
+                    var date = document.getElementById('input-e-date').value || selectedDayIso;
+                    var time = document.getElementById('input-e-time').value || '09:00';
+                    state.events.push({ id: 'ev_' + Date.now(), title: title, date: date, time: time });
+                    selectedDayIso = date;
+                    document.getElementById('input-e-title').value = '';
+                    document.getElementById('event-form-panel').classList.add('hidden');
+                    checkBadges(); saveSilent(); renderAll();
+                });
+                document.getElementById('btn-prev-month').addEventListener('click', function () {
+                    calMonth -= 1; if (calMonth < 0) { calMonth = 11; calYear -= 1; } renderAll();
+                });
+                document.getElementById('btn-next-month').addEventListener('click', function () {
+                    calMonth += 1; if (calMonth > 11) { calMonth = 0; calYear += 1; } renderAll();
+                });
+
+                // Délégation globale (chips jours, dates calendrier, suppressions)
+                document.addEventListener('click', function (e) {
+                    var t = e.target;
+                    if (!t || !t.closest) return;
+                    var dayChip = t.closest('#routine-days-group .vx-chip');
+                    if (dayChip) { dayChip.classList.toggle('active'); return; }
+                    var pick = t.closest('[data-pick-date]');
+                    if (pick) { selectedDayIso = pick.getAttribute('data-pick-date'); renderAll(); return; }
+                    var delR = t.closest('[data-del-routine]');
+                    if (delR) {
+                        var rid = delR.getAttribute('data-del-routine');
+                        state.routines = state.routines.filter(function (r) { return r.id !== rid; });
+                        saveSilent(); renderAll(); return;
+                    }
+                    var delE = t.closest('[data-del-event]');
+                    if (delE) {
+                        var eid = delE.getAttribute('data-del-event');
+                        state.events = state.events.filter(function (ev) { return ev.id !== eid; });
+                        saveSilent(); renderAll();
+                    }
+                });
+            }
+
+            loadSilent();
+            bindAll();
+            renderAll();
+        })();
+    </script>
+</body>
+</html>
