@@ -458,4 +458,5 @@ HTML_PANEL = """<!doctype html>
   </script>
 </body>
 </html>
-"""
+'''
+'''
