@@ -34,5 +34,5 @@
 > [!CAUTION]
 > **Télécharger Vortex.**
 >
-> Ouvre l'application directement sur ton ordinateur ou ton téléphone depuis le fichier du dépôt :
-> - [Télécharger Vortex.html](https://github.com/Kylian-max/Vortex/blob/Principal-Two/Vortex.html)
+> Ouvre l'application directement sur ton ordinateur ou ton téléphone :
+> - [Télécharger vortex.html (V1.1)](https://github.com/Kylian-max/Vortex/releases/download/V1.1/vortex.html)
