@@ -20,8 +20,8 @@
 > - **Routine** : habitudes quotidiennes, validation rapide et suivi des séries (*streaks*).
 > - **Focus et badge** : sessions de concentration, séries de focus et paliers de récompenses.
 > - **calendrier** : aperçu des échéances et repères temporels reliés à ta journée.
-> - **Assistant IA & Paramètres** : architecture prévue pour l'aide contextuelle, thèmes clair/sombre et bonnes pratiques de clés d'API.
-> - **Documentation (Wiki)** : fiches détaillées et barre latérale personnalisée.
+> - **Assistant IA & Paramètres** : architecture prévue pour l'aide contextuelle, thèmes clair/sombre (`body.dark-mode`) et bonnes pratiques de clés d'API.
+> - **Documentation (Wiki)** : fiches détaillées et barre latérale personnalisée (`_Sidebar.md`).
 
 > [!TIP]
 > **Participer & donner son avis**
@@ -35,4 +35,4 @@
 > **Télécharger Vortex.**
 >
 > Ouvre l'application directement sur ton ordinateur ou ton téléphone depuis le fichier du dépôt :
-> - [Télécharger vortex-app.html](https://github.com/Kylian-max/Vortex/blob/Principal-Two/vortex-app.html)
+> - [Télécharger Vortex.html](https://github.com/Kylian-max/Vortex/blob/Principal-Two/Vortex.html)
